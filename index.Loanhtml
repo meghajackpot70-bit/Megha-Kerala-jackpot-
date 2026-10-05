@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional EMI Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .calculator-card {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(194, 24, 91, 0.15);
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid #fce4ec;
+        }
+        h2 {
+            text-align: center;
+            color: #880e4f;
+            margin-bottom: 25px;
+            margin-top: 0;
+            font-size: 24px;
+            letter-spacing: 0.5px;
+        }
+        .input-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #4a148c;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0bee7;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+            background-color: #fafafa;
+            transition: all 0.3s ease;
+        }
+        input:focus {
+            border-color: #ad1457;
+            background-color: #fff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(173, 20, 87, 0.1);
+        }
+        .calc-btn {
+            width: 100%;
+            background-color: #25D366;
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s ease, transform 0.1s ease;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+        }
+        .calc-btn:hover {
+            background-color: #1ebe5d;
+        }
+        .calc-btn:active {
+            transform: scale(0.98);
+        }
+        .result-box {
+            margin-top: 22px;
+            background: #fdf2f8;
+            padding: 18px;
+            border-radius: 8px;
+            border-left: 5px solid #ad1457;
+            display: none;
+        }
+        .result-box p {
+            margin: 8px 0;
+            font-size: 15px;
+            color: #333;
+            display: flex;
+            justify-content: space-between;
+        }
+        .result-box span {
+            font-weight: bold;
+            color: #880e4f;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <h2>EMI Calculator</h2>
+    
+    <div class="input-group">
+        <label>Customer Name</label>
+        <input type="text" id="custName" placeholder="Enter your name">
+    </div>
+
+    <div class="input-group">
+        <label>Mobile Number</label>
+        <input type="tel" id="custMobile" placeholder="Enter 10-digit mobile number">
+    </div>
+
+    <div class="input-group">
+        <label>Loan Amount (₹)</label>
+        <input type="number" id="loanAmount" placeholder="Enter loan amount">
+    </div>
+
+    <div class="input-group">
+        <label>Interest Rate (%)</label>
+        <input type="number" id="interestRate" value="5" disabled style="background-color: #f3e5f5; color: #6a1b9a; font-weight: bold;">
+    </div>
+
+    <div class="input-group">
+        <label>Repayment Time (Months)</label>
+        <input type="number" id="loanPeriod" placeholder="Enter months (e.g., 12)">
+    </div>
+
+    <button class="calc-btn" onclick="calculateEMIAndSend()">Calculate & Send to WhatsApp</button>
+
+    <div class="result-box" id="resultBox">
+        <p>Monthly EMI: <span id="resEMI">0</span></p>
+        <p>Total Interest: <span id="resInterest">0</span></p>
+        <p>Total Payment: <span id="resTotal">0</span></p>
+    </div>
+</div>
+
+<script>
+    function calculateEMIAndSend() {
+        const name = document.getElementById('custName').value.trim();
+        const mobile = document.getElementById('custMobile').value.trim();
+        const principal = parseFloat(document.getElementById('loanAmount').value);
+        const months = parseInt(document.getElementById('loanPeriod').value);
+        const interestRate = 5;
+
+        if (!name || !mobile || isNaN(principal) || isNaN(months) || principal <= 0 || months <= 0) {
+            alert('Please fill all fields correctly!');
+            return;
+        }
+
+        const monthlyRate = (interestRate / 12) / 100;
+        const emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, months)) / (Math.pow(1 + monthlyRate, months) - 1);
+        const totalPayment = emi * months;
+        const totalInterest = totalPayment - principal;
+
+        document.getElementById('resEMI').innerText = '₹ ' + emi.toFixed(2);
+        document.getElementById('resInterest').innerText = '₹ ' + totalInterest.toFixed(2);
+        document.getElementById('resTotal').innerText = '₹ ' + totalPayment.toFixed(2);
+        document.getElementById('resultBox').style.display = 'block';
+
+        // Aapka WhatsApp number set kar diya gaya hai (Country code 91 ke sath)
+        const ownerWhatsApp = "917320839652"; 
+
+        const message = `*New Loan Inquiry / Lead*%0A%0A` +
+                        `👤 *Name:* ${name}%0A` +
+                        `📱 *Mobile:* ${mobile}%0A` +
+                        `💰 *Loan Amount:* ₹${principal}%0A` +
+                        `📊 *Interest Rate:* ${interestRate}% (Fixed)%0A` +
+                        `⏱ *Repayment Time:* ${months} Months%0A` +
+                        `💵 *Calculated EMI:* ₹${emi.toFixed(2)} / month%0A` +
+                        `📊 *Total Payment:* ₹${totalPayment.toFixed(2)}`;
+
+        const whatsappURL = `https://wa.me/${ownerWhatsApp}?text=${message}`;
+
+        setTimeout(() => {
+            window.open(whatsappURL, '_blank');
+        }, 1000);
+    }
+</script>
+
+</body>
+</html>
